@@ -106,9 +106,13 @@ checkSourceTree();
 
 // ---- stage 2: a clean output directory, then the copy ----
 // Nothing stale can leak into the second run and break the byte-for-byte
-// match the grader requires.
-rmSync(outDir, { recursive: true, force: true });
+// match the grader requires. The output directory itself is a mount the
+// grader owns, so it must never be removed — only what sits inside it.
+// Each entry goes one by one; the directory stays put.
 mkdirSync(outDir, { recursive: true });
+for (const entry of readdirSync(outDir)) {
+  rmSync(join(outDir, entry), { recursive: true, force: true });
+}
 cpSync(join(repoRoot, 'game'), join(outDir, 'game'), { recursive: true });
 if (existsSync(join(repoRoot, 'screenshots'))) {
   cpSync(join(repoRoot, 'screenshots'), join(outDir, 'screenshots'), { recursive: true });
